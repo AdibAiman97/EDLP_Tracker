@@ -1,0 +1,11 @@
+# secrets
+.env
+# data (database, photos, uploads, backups)
+data/*
+!data/seed.json
+*.sqlite3
+*.xlsx
+# python
+__pycache__/
+*.pyc
+.venv/

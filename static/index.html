@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EDLP Price Tracker</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%237a4a2e'/><path d='M10 22V10h11M10 16h8M10 22h11' stroke='white' stroke-width='3' fill='none' stroke-linecap='round'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<link rel="stylesheet" href="/static/style.css?v=10">
+</head>
+<body>
+<!-- icon set (outline, 24px grid) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-dash" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z"/><path d="M9 10h6M9 13.5h4"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></symbol>
+  <symbol id="i-news" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h4M7 16h4M14 12h3v4h-3z"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+  <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="8" ry="2.5"/><path d="M4 5.5v13c0 1.4 3.6 2.5 8 2.5s8-1.1 8-2.5v-13M4 12c0 1.4 3.6 2.5 8 2.5s8-1.1 8-2.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-sync" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.7-4M4 4v4h4M4 13a8 8 0 0 0 14.7 4M20 20v-4h-4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+  <symbol id="i-sheet" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h0"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+</svg>
+
+<div id="scrim"></div>
+<aside id="side">
+  <div class="brand">
+    <div class="logo"><svg viewBox="0 0 24 24"><path d="M7 18V6h10M7 12h7M7 18h10"/></svg></div>
+    <div class="bt"><b>EDLP &amp; Mailer</b><span>Price Tracker · KSA</span></div>
+  </div>
+  <nav id="nav">
+    <div class="grp">Overview</div>
+    <button data-tab="dash" class="on" title="Dashboard"><svg class="ic"><use href="#i-dash"/></svg><span>Dashboard</span></button>
+    <button data-tab="cover" title="Coverage"><svg class="ic"><use href="#i-target"/></svg><span>Coverage</span><em id="nb-cover"></em></button>
+    <button data-tab="fu" title="Follow-up"><svg class="ic"><use href="#i-flag"/></svg><span>Follow-up</span><em id="nb-fu"></em></button>
+    <button data-tab="cal" title="Mailer calendar"><svg class="ic"><use href="#i-cal"/></svg><span>Mailer calendar</span></button>
+    <div class="grp" id="grp-capture">Capture</div>
+    <button data-tab="wa" title="WhatsApp inbox"><svg class="ic"><use href="#i-chat"/></svg><span>WhatsApp inbox</span><em class="new" id="nb-wa"></em></button>
+    <button data-tab="capture" title="Shelf check"><svg class="ic"><use href="#i-camera"/></svg><span>Shelf check</span></button>
+    <button data-tab="mailer" title="Mailer"><svg class="ic"><use href="#i-news"/></svg><span>Mailer</span></button>
+    <div class="grp">Data</div>
+    <button data-tab="log" title="Tracking log"><svg class="ic"><use href="#i-list"/></svg><span>Tracking log</span></button>
+    <button data-tab="paf" title="PAF price list"><svg class="ic"><use href="#i-tag"/></svg><span>PAF price list</span></button>
+    <button data-tab="master" title="Masters &amp; rules"><svg class="ic"><use href="#i-sliders"/></svg><span>Masters &amp; rules</span></button>
+    <button data-tab="data" title="Backup &amp; export"><svg class="ic"><use href="#i-db"/></svg><span>Backup &amp; export</span></button>
+    <button data-tab="act" title="Activity"><svg class="ic"><use href="#i-clock"/></svg><span>Activity</span></button>
+  </nav>
+  <div class="foot">
+    <span class="dot"></span><span class="sync" id="sync-state">Connecting…</span>
+    <button class="iconbtn" id="collapse-btn" title="Collapse / expand the menu"><svg class="ic"><use href="#i-panel"/></svg></button>
+  </div>
+</aside>
+
+<header id="top">
+  <button class="iconbtn" id="menu-btn" title="Menu"><svg class="ic"><use href="#i-menu"/></svg></button>
+  <div class="ttl">
+    <h1 id="page-title">Dashboard</h1>
+    <div class="sub" id="page-sub"></div>
+  </div>
+  <span class="chip s-info hidden" id="ro-badge"></span>
+  <div class="tools">
+    <label class="search" title="Search all checks (Ctrl+K)"><svg class="ic"><use href="#i-search"/></svg><input id="g-search" placeholder="Search checks…" autocomplete="off"><kbd>Ctrl K</kbd></label>
+    <button class="btn wa-btn" id="wa-sync-btn" title="Check the WhatsApp group for new posts"><svg class="ic"><use href="#i-sync"/></svg><span>WhatsApp</span><em id="wa-sync-n"></em></button>
+    <button class="iconbtn" id="theme-btn" title="Light / dark"><svg class="ic"><use href="#i-moon"/></svg></button>
+    <button class="me" id="me-btn" title="Your name is saved with everything you enter"></button>
+  </div>
+  <span class="muted hidden" id="live-note"></span>
+</header>
+
+<main>
+
+<!-- DASHBOARD -->
+<section id="tab-dash">
+  <div class="banner wa hidden" id="wa-new">
+    <div class="b-ic"><svg class="ic"><use href="#i-chat"/></svg></div>
+    <div class="b-tx"><b><span id="wa-new-n"></span> new check(s) from the WhatsApp group</b><span id="wa-new-sub">KSA Price Audit - Database</span></div>
+    <button class="btn primary" data-go="wa">Review &amp; import</button>
+  </div>
+  <div class="banner warn hidden" id="wa-warn">
+    <div class="b-ic"><svg class="ic"><use href="#i-alert"/></svg></div>
+    <div class="b-tx"><b><span id="wa-warn-n"></span> WhatsApp photo(s) not confirmed yet</b><span>The photo may show a different SKU than its row. The app reads the price on each photo and pairs it with the SKU that has that price.</span></div>
+    <button class="btn" id="wa-warn-go">Match photos now</button>
+  </div>
+  <div class="toolbar">
+    <div class="f">Month<div class="ms" id="d-month"></div></div>
+    <div class="f">Week<div class="ms" id="d-week"></div></div>
+    <label class="f">Promo type<select id="d-type"><option value="">All</option><option>EDLP</option><option>Mailer</option></select></label>
+    <label class="f">Region<select id="d-region"></select></label>
+    <div class="right muted small" id="d-note"></div>
+    <button class="btn" id="d-xlsx"><svg class="ic"><use href="#i-sheet"/></svg>Excel report</button>
+    <button class="btn" id="d-pdf"><svg class="ic"><use href="#i-file"/></svg>PDF report</button>
+  </div>
+  <div class="kpis" id="d-kpis"></div>
+  <div class="card">
+    <div class="card-h"><h2>Price check by chain × SKU</h2><small>Latest check in the period · click a cell to see its checks</small></div>
+    <div class="tbl-wrap"><table class="matrix" id="d-matrix"></table></div>
+    <div class="legend" id="d-legend"></div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="card-h"><h2>Execution by chain</h2><small>SKUs activated vs PAF target</small></div>
+      <div class="tbl-wrap"><table id="d-exec"></table></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h2>Weekly on-price rate</h2><small>% of checks within threshold</small></div>
+      <div id="d-trend"></div>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="card-h"><h2>On-price rate by region</h2><small>% of priced checks within threshold</small></div>
+      <div class="tbl-wrap"><table id="d-region-tbl"></table></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h2>Gap vs PAF by SKU</h2><small>Average shelf price minus PAF price</small></div>
+      <div id="d-skugap"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-h"><h2>Needs follow-up</h2><small>Price above PAF + threshold, worst first · <a href="#" id="d-go-fu">open the follow-up list →</a></small></div>
+    <div class="tbl-wrap"><table id="d-breach"></table></div>
+  </div>
+</section>
+
+<!-- COVERAGE -->
+<section id="tab-cover" class="hidden">
+  <div class="toolbar">
+    <label class="f">Week<select id="cv-week"></select></label>
+    <label class="f">Promo type<select id="cv-type"><option>EDLP</option><option value="">EDLP + Mailer</option><option>Mailer</option></select></label>
+    <label class="f">Chain<select id="cv-chain"></select></label>
+    <span class="hint grow">Expected = every PAF SKU of the chain's group × every region the chain is covered in (set in <a href="#" data-go="master">Masters &amp; rules</a>). A chain with no regions counts once, nationally.</span>
+  </div>
+  <div class="kpis" id="cv-kpis"></div>
+  <div class="card">
+    <div class="card-h"><h2>Chain × region</h2><small>SKUs checked this week out of SKUs expected · click a cell for the missing SKUs</small></div>
+    <div class="tbl-wrap"><table class="matrix" id="cv-matrix"></table></div>
+  </div>
+  <div class="card">
+    <div class="card-h"><h2 id="cv-miss-h">Not checked yet</h2>
+      <div class="right row"><span class="hint">Paste it in the merchandiser group so the missing checks get done.</span><button class="btn" id="cv-copy"><svg class="ic"><use href="#i-chat"/></svg>Copy as WhatsApp reminder</button></div></div>
+    <div class="tbl-wrap" style="max-height:55vh"><table id="cv-miss"></table></div>
+  </div>
+</section>
+
+<!-- FOLLOW-UP -->
+<section id="tab-fu" class="hidden">
+  <div class="toolbar">
+    <div class="f">Month<div class="ms" id="f-month"></div></div>
+    <label class="f">Chain<select id="f-chain"></select></label>
+    <label class="f">Issue<select id="f-issue"><option value="">All issues</option><option value="bad">Above threshold</option><option value="none">No price / not executed</option></select></label>
+    <label class="f">Follow-up status<select id="f-status"><option value="open">Open + in progress</option><option value="">All</option><option>Open</option><option>In progress</option><option>Resolved</option><option>Not needed</option></select></label>
+    <label class="f">Owner<select id="f-owner"></select></label>
+    <button class="btn right" id="f-xlsx"><svg class="ic"><use href="#i-sheet"/></svg>Excel</button>
+  </div>
+  <div class="kpis" id="f-kpis"></div>
+  <div class="card">
+    <div class="card-h"><h2 id="f-count">Follow-up</h2><small>Change status, owner, due date and remarks right in the table: it saves by itself.</small></div>
+    <div class="tbl-wrap" style="max-height:70vh"><table id="f-table"></table></div>
+  </div>
+</section>
+
+<!-- MAILER CALENDAR -->
+<section id="tab-cal" class="hidden">
+  <div class="toolbar" style="align-items:center">
+    <div class="seg"><button class="btn" id="cal-prev" title="Previous month">‹</button><h2 id="cal-title"></h2><button class="btn" id="cal-next" title="Next month">›</button></div>
+    <button class="btn" id="cal-today">This month</button>
+    <label class="f">Show<select id="cal-show"><option value="both">Mailers + PAF plan</option><option value="seen">Mailers found</option><option value="plan">PAF mailer plan</option></select></label>
+    <span class="hint grow"><span class="chip s-ok">executed</span> our SKUs were in the mailer · <span class="chip s-bad">not executed</span> · <span class="chip s-warn">planned</span> PAF mailer line with no mailer found yet. Click a bar for its checks.</span>
+  </div>
+  <div class="card"><div id="cal-grid"></div></div>
+</section>
+
+<!-- WHATSAPP INBOX -->
+<section id="tab-wa" class="hidden">
+  <div class="card inbox">
+    <div class="inbox-h">
+      <div class="b-ic big"><svg class="ic"><use href="#i-chat"/></svg></div>
+      <div class="grow">
+        <h2 id="wa-feed-title">KSA Price Audit - Database</h2>
+        <div class="hint" id="wa-feed-info">WhatsApp group downloaded by the WhatsApp Assistant</div>
+      </div>
+      <button class="btn primary lg" id="wa-feed-load"><svg class="ic"><use href="#i-sync"/></svg>Load new posts</button>
+    </div>
+    <div class="stats" id="wa-feed-stats"></div>
+    <p class="hint" style="margin:10px 0 0">Run <b>Download WhatsApp.bat</b> in <i>13. Application\1. Whatsapp Assistant</i> to get the latest messages, then click <b>Load new posts</b>. Posts already saved are skipped; you review the new ones, fix anything, and save.</p>
+  </div>
+
+  <div class="card hidden" id="wa-review">
+    <div class="card-h"><h2 id="wa-sum"></h2>
+      <div class="right row">
+        <label class="switch"><input type="checkbox" id="wa-hidedup" checked><span></span>Hide already saved</label>
+        <button class="btn" id="wa-cancel">Clear</button><button class="btn primary" id="wa-save">Save selected</button>
+      </div></div>
+    <div id="wa-probs"></div>
+    <div class="tbl-wrap" style="max-height:65vh;margin-top:10px"><table id="wa-table"></table></div>
+  </div>
+
+  <div class="grid2">
+    <details class="card fold">
+      <summary><h2>How to post in the WhatsApp group</h2><small>send the photo with this text as its caption</small></summary>
+      <div class="row between"><span><b>EDLP check</b> · on the scanner / shelf photo</span><button class="btn sm" data-copy="tpl-edlp">Copy</button></div>
+      <pre class="tpl" id="tpl-edlp">#EDLP LULU Riyadh
+ACC 30+5 = 24.99</pre>
+      <div class="row between"><span><b>Mailer</b> · on the mailer screenshot</span><button class="btn sm" data-copy="tpl-mailer">Copy</button></div>
+      <pre class="tpl" id="tpl-mailer">#MAILER LULU All Region
+Valid: 21/11 - 27/11
+ACC 30+5 = 24.99
+ACC 2 in 1 = none</pre>
+      <ul class="hint" style="margin:0;padding-left:18px">
+        <li>First line: <b>#EDLP</b> or <b>#MAILER</b>, then chain, then region (leave out or write <i>All Region</i> for all).</li>
+        <li>One line per SKU: <b>SKU = price</b>. Write <b>none</b> when the SKU is not in the mailer. Optional shelf price: <b>SKU = 24.99 / 34.95</b>.</li>
+        <li><b>Several SKUs with a photo each (best):</b> send the <b>#EDLP chain region</b> line as a text, then the photos, and type each photo's own line as its caption, e.g. <b>ACC 30+5 = 20.50</b>. Each photo is then matched to its SKU exactly.</li>
+        <li>Photos sent without captions (same person, within 10 min) are matched by reading the price on the photo — check the orange ones.</li>
+        <li>Date and week come from the message time; PAF price comes from the PAF price list.</li>
+        <li>A mailer SKU uses the scanner photo of the <b>#EDLP check of the same chain &amp; SKU inside the Valid period</b>.</li>
+        <li>Messages without #EDLP / #MAILER are ignored, so normal chatting in the group is fine.</li>
+      </ul>
+    </details>
+    <details class="card fold">
+      <summary><h2>Other ways to import</h2><small>exported chat · re-check saved photos</small></summary>
+      <p class="muted" style="margin-top:0">From any WhatsApp group: <b>⋮ → More → Export chat → Include media</b>. Save the .zip to this PC and drop it below.</p>
+      <div class="drop" id="wa-drop"><svg class="ic"><use href="#i-up"/></svg><div>Drop the WhatsApp export <b>.zip</b> here<br><span class="hint">or the unzipped <b>_chat.txt</b> with its photos · or <u>click to choose</u></span></div></div>
+      <input type="file" id="wa-file" accept=".zip,.txt,image/*" multiple class="hidden">
+      <div class="row" style="align-items:center;margin-top:12px"><button class="btn" id="wa-recheck">Re-check photos of saved checks</button>
+        <span class="hint grow">Photos of EDLP checks already saved from WhatsApp are matched to their SKU again by the price on the photo.</span></div>
+    </details>
+  </div>
+</section>
+
+<!-- CAPTURE -->
+<section id="tab-capture" class="hidden">
+  <div class="steps">
+    <div class="card step">
+      <div class="card-h"><span class="num">1</span><h2>Photos</h2><small>scanner or shelf photo</small></div>
+      <div class="drop" id="c-drop"><svg class="ic"><use href="#i-camera"/></svg><div>Paste a photo (<b>Ctrl+V</b>), drag image files here, or <u>click to choose files</u></div></div>
+      <input type="file" id="c-file" accept="image/*" multiple class="hidden">
+      <div class="photos" id="c-photos"></div>
+    </div>
+    <div class="card step">
+      <div class="card-h"><span class="num">2</span><h2>Where &amp; when</h2></div>
+      <div class="row">
+        <label class="f">Check date<input type="date" id="c-date"></label>
+        <label class="f">Week<input id="c-week" readonly style="width:70px"></label>
+        <label class="f">Chain<select id="c-chain"></select></label>
+        <label class="f">Region<input id="c-region" list="dl-region" placeholder="e.g. Riyadh"></label>
+        <label class="f">Promo type<select id="c-type"><option>EDLP</option><option>Mailer</option></select></label>
+        <label class="f">PAF ref<input id="c-pafref" placeholder="optional"></label>
+        <label class="f">Period from<input type="date" id="c-from"></label>
+        <label class="f">Period to<input type="date" id="c-to"></label>
+        <label class="f grow">Source / remark<input id="c-remark" placeholder="e.g. WA group – Riyadh merchandisers"></label>
+      </div>
+    </div>
+  </div>
+  <div class="card step">
+    <div class="card-h"><span class="num">3</span><h2>Shelf prices</h2><small id="c-pafnote"></small></div>
+    <div class="tbl-wrap"><table id="c-skus"></table></div>
+    <div class="row" style="margin-top:12px;align-items:center">
+      <button class="btn" id="c-addsku"><svg class="ic"><use href="#i-plus"/></svg>Add another SKU</button>
+      <span class="hint grow">Leave the price empty to skip a SKU. "Activated" turns on by itself when the price is within threshold; you can override it.</span>
+      <button class="btn primary lg" id="c-save"><svg class="ic"><use href="#i-check"/></svg>Save check</button>
+    </div>
+  </div>
+</section>
+
+<!-- MAILER -->
+<section id="tab-mailer" class="hidden">
+  <div class="steps">
+    <div class="card step">
+      <div class="card-h"><span class="num">1</span><h2>Mailer screenshot</h2><small>from the chain's app / website / WhatsApp — add several pages if needed</small></div>
+      <div class="drop" id="m2-drop"><svg class="ic"><use href="#i-news"/></svg><div>Paste a screenshot (<b>Ctrl+V</b>), drag image files here, or <u>click to choose files</u></div></div>
+      <input type="file" id="m2-file" accept="image/*" multiple class="hidden">
+      <div class="photos" id="m2-photos"></div>
+    </div>
+    <div class="card step">
+      <div class="card-h"><span class="num">2</span><h2>Mailer details</h2></div>
+      <div class="row">
+        <label class="f">Found on (date)<input type="date" id="m2-date"></label>
+        <label class="f">Chain<select id="m2-chain"></select></label>
+        <label class="f">Region<input id="m2-region" list="dl-region" placeholder="All Region"></label>
+        <label class="f grow">Mailer name<input id="m2-name" placeholder="e.g. Golden Week Mailer"></label>
+        <label class="f">Valid from<input type="date" id="m2-from"></label>
+        <label class="f">Valid to<input type="date" id="m2-to"></label>
+        <label class="f">Source<select id="m2-source"><option>Chain app</option><option>Chain website</option><option>WhatsApp group</option><option>Printed flyer</option><option>Other</option></select></label>
+        <label class="f">PAF ref<input id="m2-pafref" placeholder="optional"></label>
+      </div>
+    </div>
+  </div>
+  <div class="card step">
+    <div class="card-h"><span class="num">3</span><h2>Our SKUs in this mailer</h2><small id="m2-pafnote"></small></div>
+    <div class="tbl-wrap"><table id="m2-skus"></table></div>
+    <div class="row" style="margin-top:12px;align-items:center">
+      <button class="btn" id="m2-addsku"><svg class="ic"><use href="#i-plus"/></svg>Add SKU seen in mailer</button>
+      <label class="hint grow"><input type="checkbox" id="m2-missing" checked> Record PAF SKUs <b>not</b> in the mailer as "Not executed"</label>
+      <button class="btn primary lg" id="m2-save"><svg class="ic"><use href="#i-check"/></svg>Save mailer</button>
+    </div>
+    <p class="hint">Type the mailer price; "In mailer" ticks itself. Use <b>Crop SKU</b> to cut the product tile out of the screenshot so each row has its own clear photo.</p>
+  </div>
+</section>
+
+<!-- LOG -->
+<section id="tab-log" class="hidden">
+  <div class="toolbar">
+    <div class="f">Month<div class="ms" id="l-month"></div></div>
+    <div class="f">Week<div class="ms" id="l-week"></div></div>
+    <label class="f">Chain<select id="l-chain"></select></label>
+    <label class="f">Region<select id="l-region"></select></label>
+    <label class="f">SKU<select id="l-sku"></select></label>
+    <label class="f">Type<select id="l-type"><option value="">All</option><option>EDLP</option><option>Mailer</option></select></label>
+    <label class="f">Status<select id="l-status"></select></label>
+    <label class="f grow">Search<input id="l-q" placeholder="chain, SKU, remark, name…"></label>
+  </div>
+  <div class="card">
+    <div class="card-h"><h2 id="l-count"></h2>
+      <div class="right row">
+        <button class="btn" id="l-export"><svg class="ic"><use href="#i-sheet"/></svg>Excel (plain)</button>
+        <button class="btn" id="l-xlsx"><svg class="ic"><use href="#i-sheet"/></svg>Excel + photos</button>
+        <button class="btn primary" id="l-pdf"><svg class="ic"><use href="#i-file"/></svg>PDF report</button>
+      </div></div>
+    <div class="tbl-wrap" style="max-height:72vh"><table id="l-table"></table></div>
+  </div>
+</section>
+
+<!-- PAF -->
+<section id="tab-paf" class="hidden">
+  <div class="toolbar" style="align-items:center">
+    <label class="f">Month<select id="p-month"></select></label>
+    <button class="btn" id="p-add"><svg class="ic"><use href="#i-plus"/></svg>Add PAF line</button>
+    <button class="btn" id="p-copy">Copy this month → next month</button>
+    <span class="hint grow">The PAF price of a check is looked up by <b>chain group + SKU + promo type + month</b>. A chain with its own lines (e.g. OTHAIM) uses them; every other chain uses "ALL MT (EXCEPT OTHAIM)".</span>
+  </div>
+  <div class="card"><div class="tbl-wrap"><table id="p-table"></table></div></div>
+</section>
+
+<!-- MASTERS -->
+<section id="tab-master" class="hidden">
+  <div class="grid2">
+    <div class="card">
+      <div class="card-h"><h2>Rules</h2></div>
+      <div class="row">
+        <label class="f">Price threshold above PAF (%)<input type="number" id="s-thr" step="0.5" min="0"></label>
+        <label class="f">Follow-up due after (days)<input type="number" id="s-due" step="1" min="1"></label>
+      </div>
+      <p class="hint">Status per check: <span class="chip s-ok">On price</span> price ≤ PAF + threshold · <span class="chip s-bad">Above threshold</span> price &gt; PAF + threshold · <span class="chip s-info">Below PAF</span> deeper than PAF · <span class="chip s-none">No price</span> not found on shelf.</p>
+      <label class="f" style="margin-top:12px">Regions (one per line)<textarea id="s-regions" rows="5"></textarea></label>
+      <label class="f" style="margin-top:12px">Follow-up owners (one per line, e.g. KAM / merchandiser names)<textarea id="s-owners" rows="3"></textarea></label>
+      <label class="f" style="margin-top:12px">WhatsApp group folder (from the WhatsApp Assistant)<input id="s-wafolder" placeholder="leave empty for ...\1. Whatsapp Assistant\Chats\KSA Price Audit - Database"></label>
+      <div class="row" style="margin-top:14px"><button class="btn primary" id="s-save"><svg class="ic"><use href="#i-check"/></svg>Save rules</button></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h2>Chains &amp; coverage</h2><small>which regions each chain is checked in, every week</small></div>
+      <div class="tbl-wrap" style="max-height:440px"><table id="s-chain-tbl"></table></div>
+      <div class="row" style="margin-top:12px"><input id="s-newchain" placeholder="New chain name" class="grow"><button class="btn" id="s-addchain"><svg class="ic"><use href="#i-plus"/></svg>Add chain</button></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-h"><h2>SKU master</h2><small>short name used in checks, Aujan code, full name and normal shelf price (RSP)</small></div>
+    <div class="tbl-wrap"><table id="s-sku-tbl"></table></div>
+    <div class="row" style="margin-top:12px;align-items:center"><button class="btn" id="s-addsku"><svg class="ic"><use href="#i-plus"/></svg>Add SKU</button><span class="hint">"In use" SKUs are offered in the forms. Normal RSP shows the discount of each promo price.</span></div>
+  </div>
+</section>
+
+<!-- BACKUP & EXPORT -->
+<section id="tab-data" class="hidden">
+  <div class="grid2">
+    <div class="card">
+      <div class="card-h"><h2>Export &amp; backup</h2></div>
+      <p class="muted" style="margin-top:0">Everything is saved on the server of this site (folder <code id="x-folder"></code>). A copy of the database is kept automatically each day (last 30 days).</p>
+      <div class="row">
+        <button class="btn primary" id="x-report"><svg class="ic"><use href="#i-sheet"/></svg>Excel report (all checks, with photos)</button>
+        <button class="btn" id="x-export">Excel (log + PAF, plain)</button>
+        <a class="btn" href="/api/backup.zip" id="x-backup"><svg class="ic"><use href="#i-down"/></svg>Full backup (.zip)</a>
+      </div>
+      <p class="hint" id="x-stats"></p>
+      <hr>
+      <h2>Share a view-only copy</h2>
+      <p class="muted">Saves <b>one .html file</b> with the data and photos inside. Send it by WhatsApp, Teams or OneDrive; the other person double-clicks it to see the dashboard, log, photos and PDF. They cannot change anything.</p>
+      <div class="row" style="align-items:center">
+        <button class="btn primary" id="x-share">Save view-only copy</button>
+        <label><input type="checkbox" id="x-share-months"> only the months ticked on the Dashboard</label>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h2>Import</h2></div>
+      <p class="muted" style="margin-top:0"><b>From the old single-file tracker:</b> in the old EDLP-Tracker.html open <i>Data &amp; settings → Download full backup (with photos)</i>, then load that .json here. Checks already in the site are skipped.</p>
+      <div class="row">
+        <button class="btn primary" id="x-old"><svg class="ic"><use href="#i-up"/></svg>Import old tracker backup (.json)…</button>
+        <input type="file" id="x-old-file" accept=".json" class="hidden">
+      </div>
+      <hr>
+      <p class="muted" style="margin-top:0">From the Masterfile format (sheets <b>EDLP Tracking</b> and <b>Ref Promo</b>). Photos embedded in Excel are not imported.</p>
+      <div class="row" style="align-items:center">
+        <button class="btn" id="x-import"><svg class="ic"><use href="#i-up"/></svg>Import Masterfile .xlsx…</button>
+        <input type="file" id="x-import-file" accept=".xlsx,.xlsm" class="hidden">
+        <label><input type="checkbox" id="x-replace"> replace existing checks</label>
+      </div>
+      <p class="hint" id="x-progress"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ACTIVITY -->
+<section id="tab-act" class="hidden">
+  <div class="card">
+    <div class="card-h"><h2>Who changed what</h2><label class="search right"><svg class="ic"><use href="#i-search"/></svg><input id="a-q" placeholder="Filter by name, chain…"></label></div>
+    <div class="tbl-wrap" style="max-height:75vh"><table id="a-table"></table></div>
+  </div>
+</section>
+</main>
+
+<datalist id="dl-region"></datalist>
+<datalist id="dl-sku"></datalist>
+
+<div class="modal" id="m"><div class="box">
+  <div class="img" id="m-img"></div>
+  <div class="side" id="m-side"></div>
+</div></div>
+<div class="modal" id="crop"><div class="box">
+  <div class="row" style="align-items:center"><b>Drag a box around the SKU</b><span class="muted">or use the whole screenshot</span>
+    <button class="btn right" id="crop-cancel">Cancel</button><button class="btn" id="crop-full">Use whole screenshot</button><button class="btn primary" id="crop-ok">Use crop</button></div>
+  <div class="cthumbs" id="crop-thumbs"></div>
+  <div class="stage"><canvas id="crop-cv"></canvas></div>
+</div></div>
+<div id="rep">
+  <div class="bar2"><b>PDF preview</b><span class="muted" id="rep-info"></span>
+    <label><input type="checkbox" id="rep-photos" checked> Include photos</label>
+    <button class="btn primary" id="rep-print">Save as PDF</button><button class="btn" id="rep-close">Close</button>
+    <span class="hint">In the print window, pick <b>Save as PDF</b> as the printer.</span></div>
+  <div class="paper" id="rep-paper"></div>
+</div>
+<div class="modal" id="who"><div class="box who">
+  <div class="logo lg"><svg viewBox="0 0 24 24"><path d="M7 18V6h10M7 12h7M7 18h10"/></svg></div>
+  <h2>Welcome to the EDLP Tracker</h2>
+  <p class="muted">Your name is saved with every check, mailer and remark you enter, so the team can see who did what.</p>
+  <input id="who-name" placeholder="Your name" autocomplete="name">
+  <button class="btn primary lg" id="who-ok">Continue</button>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script src="/static/app.js?v=10"></script>
+</body>
+</html>
